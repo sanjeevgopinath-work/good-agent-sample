@@ -14,8 +14,10 @@ import pytest
 from ngo_supply_agent.context.state import StateKeys
 from ngo_supply_agent.observability.logging import (
     CloudJsonFormatter,
+    configure_logging,
     redact_sensitive_data,
 )
+from ngo_supply_agent.observability.telemetry import traced_operation
 from ngo_supply_agent.observability.plugins import (
     ObservabilityAndGuardrailPlugin,
     SelectiveMemoryPersistencePlugin,
@@ -49,6 +51,15 @@ def test_pii_and_secret_redaction_and_cloud_json_formatter() -> None:
     parsed = json.loads(formatter.format(record))
     assert parsed["severity"] == "INFO"
     assert "[REDACTED_EMAIL]" in parsed["message"]
+
+    configure_logging(level="DEBUG", json_output=True, project_id="demo-proj")
+    configure_logging(level="INFO", json_output=False)
+
+    with traced_operation("test.span", attributes={"count": 3, "tag": "ok"}) as span:
+        assert span is not None
+
+    with pytest.raises(ValueError, match="expected"), traced_operation("test.err"):
+        raise ValueError("expected")
 
 
 @pytest.mark.unit

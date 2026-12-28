@@ -11,6 +11,7 @@ Provides:
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 from google.adk.tools.tool_context import ToolContext
@@ -206,14 +207,12 @@ async def get_vendor_trust_and_price_audit(
             audit = await catalog_client.get_vendor_audit_record(vendor_id=cleaned_id)
             benchmark_payload: list[dict[str, Any]] = []
             if item_category:
-                try:
+                with contextlib.suppress(ValueError):
                     cat_enum = SupplyCategory(item_category.strip().lower())
                     benchmarks = await catalog_client.get_price_benchmarks(
                         categories=[cat_enum]
                     )
                     benchmark_payload = [b.model_dump(mode="json") for b in benchmarks]
-                except ValueError:
-                    pass
         except BackendClientError as exc:
             return ToolResponse.error(
                 code=exc.error_code,

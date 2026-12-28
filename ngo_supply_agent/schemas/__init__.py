@@ -3,8 +3,8 @@
 from ngo_supply_agent.schemas.domain import (
     ComplianceFlag,
     GeoPoint,
-    NgoProfile,
     NearbyPlaceVerification,
+    NgoProfile,
     PriceBenchmark,
     PriorityPreset,
     ProcurementEvaluation,
@@ -16,8 +16,8 @@ from ngo_supply_agent.schemas.domain import (
     SupplyRequirement,
     UrgencyLevel,
     VendorAuditRecord,
-    VendorCatalogItem,
     VendorCandidate,
+    VendorCatalogItem,
 )
 from ngo_supply_agent.schemas.envelopes import ToolErrorCode, ToolResponse, ToolStatus
 

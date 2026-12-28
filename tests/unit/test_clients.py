@@ -224,3 +224,92 @@ async def test_maps_client_geocode_places_fieldmask_and_route_retry() -> None:
         assert quotes[0].distance_km == 14.2
         assert quotes[0].duration_minutes == 30.0
         assert quotes[0].route_source == "google_maps_routes_v2"
+
+
+@pytest.mark.unit
+async def test_bigquery_audit_benchmarks_and_timeout_handling() -> None:
+    audit_job = MagicMock()
+    audit_job.result.return_value = [
+        _FakeRow(
+            vendor_id="VND-1",
+            last_audit_date="2026-10-01",
+            audit_status="PASSED",
+            defect_rate_pct=0.5,
+            avg_ngo_rating=4.8,
+            total_audited_orders=100,
+            recent_incidents=[],
+            certifications=["WHO-GMP"],
+        )
+    ]
+    bench_job = MagicMock()
+    bench_job.result.return_value = [
+        _FakeRow(
+            category="medical_kit",
+            region="Karnataka",
+            median_unit_price_usd=18.0,
+            p25_unit_price_usd=16.5,
+            p75_unit_price_usd=20.0,
+            sample_size=250,
+        )
+    ]
+    timeout_job = MagicMock()
+    timeout_job.result.side_effect = TimeoutError("timed out")
+
+    fake_bq = MagicMock()
+    fake_bq.query.side_effect = [audit_job, bench_job, timeout_job]
+
+    client = BigQueryVendorClient(_gcp_settings(), client=fake_bq)
+    audit = await client.get_vendor_audit_record(vendor_id="VND-1")
+    assert audit is not None
+    assert audit.audit_status == "PASSED"
+
+    benchmarks = await client.get_price_benchmarks(
+        categories=[SupplyCategory.MEDICAL_KIT], region="Karnataka"
+    )
+    assert len(benchmarks) == 1
+    assert benchmarks[0].median_unit_price_usd == 18.0
+
+    with pytest.raises(BackendClientError) as exc_info:
+        await client.get_vendor_audit_record(vendor_id="VND-TIMEOUT")
+    assert exc_info.value.error_code == ToolErrorCode.BIGQUERY_TIMEOUT
+
+
+@pytest.mark.unit
+@respx.mock
+async def test_maps_client_missing_key_zero_results_and_haversine_fallback() -> None:
+    no_key_client = GoogleMapsClient(
+        Settings(NGO_DATA_BACKEND="gcp", GOOGLE_MAPS_API_KEY=None)
+    )
+    with pytest.raises(BackendClientError) as exc_info:
+        await no_key_client.geocode_location(location_query="Bengaluru")
+    assert exc_info.value.error_code == ToolErrorCode.MAPS_API_ERROR
+
+    respx.get("https://maps.googleapis.com/maps/api/geocode/json").mock(
+        return_value=httpx.Response(200, json={"status": "ZERO_RESULTS", "results": []})
+    )
+    respx.post(
+        "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix"
+    ).mock(return_value=httpx.Response(200, json=[]))
+
+    async with httpx.AsyncClient() as http_client:
+        maps = GoogleMapsClient(_gcp_settings(), http_client=http_client)
+        assert await maps.geocode_location(location_query="Nowhere") is None
+
+        dest = GeoPoint(latitude=12.97, longitude=77.75, formatted_address="Whitefield")
+        vendor = VendorCandidate(
+            vendor_id="VND-FALLBACK",
+            vendor_name="Fallback Depot",
+            location=GeoPoint(
+                latitude=12.95, longitude=77.64, formatted_address="Domlur"
+            ),
+            trust_score=90.0,
+            on_time_delivery_rate=0.95,
+        )
+        quotes = await maps.compute_route_matrix(
+            destination=dest,
+            vendors=[vendor],
+            urgency=UrgencyLevel.STANDARD_7D,
+        )
+        assert len(quotes) == 1
+        assert quotes[0].route_source == "haversine_fallback"
+        assert quotes[0].distance_km > 0.0

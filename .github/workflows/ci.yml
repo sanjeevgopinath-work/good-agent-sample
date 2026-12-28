@@ -24,6 +24,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
 
       - name: Set up Python 3.12
         run: uv python install 3.12
@@ -32,13 +33,13 @@ jobs:
         run: uv sync --extra dev --extra otel
 
       - name: Ruff lint (including Bandit security rules)
-        run: uv run ruff check ngo_supply_agent deploy tests
+        run: uv run ruff check --output-format=github ngo_supply_agent deploy tests
 
       - name: Ruff format check
-        run: uv run ruff format --check ngo_supply_agent deploy tests
+        run: uv run ruff format --check --diff ngo_supply_agent deploy tests
 
       - name: Mypy strict type check
-        run: uv run mypy ngo_supply_agent deploy
+        run: uv run mypy --no-error-summary ngo_supply_agent deploy
 
   tests:
     name: Unit & Integration Tests
@@ -50,6 +51,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
 
       - name: Set up Python 3.12
         run: uv python install 3.12
@@ -61,7 +63,36 @@ jobs:
         env:
           NGO_DATA_BACKEND: mock
           NGO_LOG_JSON: "false"
-        run: uv run pytest --cov=ngo_supply_agent --cov-report=xml --cov-report=term-missing
+        run: >-
+          uv run pytest
+          --cov=ngo_supply_agent
+          --cov-report=xml
+          --cov-report=term-missing
+          --junitxml=junit.xml
+
+      - name: Annotate test failures in GitHub UI
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, pathlib
+          p = pathlib.Path("junit.xml")
+          if not p.exists():
+              print("::error::junit.xml not generated (pytest failed during collection or coverage gate)")
+              raise SystemExit(0)
+          tree = ET.parse(p)
+          found = False
+          for tc in tree.findall(".//testcase"):
+              for tag in ("failure", "error"):
+                  el = tc.find(tag)
+                  if el is not None:
+                      found = True
+                      msg = (el.attrib.get("message") or el.text or "").replace("\n", " ")[:400]
+                      print(f"::error title={tc.attrib.get('classname')}.{tc.attrib.get('name')}::{msg}")
+          if not found:
+              cov = pathlib.Path("coverage.xml")
+              rate = ET.parse(cov).getroot().attrib.get("line-rate", "?") if cov.exists() else "?"
+              print(f"::error::All pytest cases passed but coverage gate failed (line-rate={rate})")
+          PY
 
       - name: Upload coverage artifact
         if: always()

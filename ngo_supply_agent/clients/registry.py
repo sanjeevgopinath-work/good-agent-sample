@@ -13,6 +13,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
+from typing import ClassVar
 
 from ngo_supply_agent.clients.bigquery_client import BigQueryVendorClient
 from ngo_supply_agent.clients.maps_client import GoogleMapsClient
@@ -30,9 +31,9 @@ from ngo_supply_agent.config import Settings, get_settings
 class ClientRegistry:
     """Thread-safe lazy provider for BigQuery and Google Maps clients."""
 
-    _lock = threading.Lock()
-    _catalog_client: VendorCatalogClient | None = None
-    _maps_client: MapsLogisticsClient | None = None
+    _lock: ClassVar[threading.Lock] = threading.Lock()
+    _catalog_client: ClassVar[VendorCatalogClient | None] = None
+    _maps_client: ClassVar[MapsLogisticsClient | None] = None
 
     @classmethod
     def get_catalog_client(
