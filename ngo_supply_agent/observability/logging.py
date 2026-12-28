@@ -102,9 +102,7 @@ class CloudJsonFormatter(logging.Formatter):
             trace_hex = format(span_ctx.trace_id, "032x")
             span_hex = format(span_ctx.span_id, "016x")
             payload["logging.googleapis.com/trace"] = (
-                f"projects/{self._project_id}/traces/{trace_hex}"
-                if self._project_id
-                else trace_hex
+                f"projects/{self._project_id}/traces/{trace_hex}" if self._project_id else trace_hex
             )
             payload["logging.googleapis.com/spanId"] = span_hex
             payload["logging.googleapis.com/trace_sampled"] = bool(span_ctx.trace_flags.sampled)

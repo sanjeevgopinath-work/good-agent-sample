@@ -65,8 +65,7 @@ async def query_trusted_vendors(
             code=ToolErrorCode.INVALID_INPUT,
             message=f"No valid supply categories supplied. Unrecognized: {invalid}.",
             recovery_hint=(
-                "Use canonical categories: "
-                + ", ".join(c.value for c in SupplyCategory)
+                "Use canonical categories: " + ", ".join(c.value for c in SupplyCategory)
             ),
         )
 

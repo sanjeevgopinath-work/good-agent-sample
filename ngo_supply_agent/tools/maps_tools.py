@@ -147,8 +147,7 @@ async def discover_nearby_verified_places(
             code=ToolErrorCode.INVALID_INPUT,
             message=f"No valid supply categories provided. Invalid values: {invalid}.",
             recovery_hint=(
-                "Use canonical categories: "
-                + ", ".join(c.value for c in SupplyCategory)
+                "Use canonical categories: " + ", ".join(c.value for c in SupplyCategory)
             ),
         )
 

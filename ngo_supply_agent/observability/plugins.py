@@ -302,9 +302,8 @@ class SelectiveMemoryPersistencePlugin(BasePlugin):
     async def after_agent_callback(
         self, *, agent: BaseAgent, callback_context: CallbackContext
     ) -> types.Content | None:
-        should_persist = (
-            agent.name in self.milestone_agent_names
-            or bool(callback_context.state.get(StateKeys.TEMP_MEMORY_DIRTY))
+        should_persist = agent.name in self.milestone_agent_names or bool(
+            callback_context.state.get(StateKeys.TEMP_MEMORY_DIRTY)
         )
         if not should_persist:
             return None

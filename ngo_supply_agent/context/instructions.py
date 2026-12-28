@@ -31,9 +31,7 @@ def coordinator_instruction(ctx: ReadonlyContext) -> str:
     default_radius = state.get(StateKeys.APP_DEFAULT_RADIUS_KM, 50.0)
 
     profile_block = (
-        json.dumps(profile.model_dump(mode="json"), indent=2)
-        if profile
-        else "None saved yet."
+        json.dumps(profile.model_dump(mode="json"), indent=2) if profile else "None saved yet."
     )
     previous_ranking_block = (
         f"A prior procurement evaluation exists for {last_eval.ngo_location.formatted_address} "

@@ -43,6 +43,7 @@ class _PreliminaryCandidate:
     maps_verified: bool
     flags: list[ComplianceFlag]
 
+
 PRESET_WEIGHTS: dict[PriorityPreset, dict[str, float]] = {
     PriorityPreset.BALANCED: {
         "cost": 0.35,
@@ -327,8 +328,7 @@ def evaluate_procurement_candidates(
         items_subtotal = round(subtotal, 2)
         landed_cost = round(items_subtotal + route.estimated_transport_cost_usd, 2)
         within_budget = (
-            requirement.total_budget_usd is None
-            or landed_cost <= requirement.total_budget_usd
+            requirement.total_budget_usd is None or landed_cost <= requirement.total_budget_usd
         )
         if not within_budget and requirement.total_budget_usd is not None:
             flags.append(
@@ -344,7 +344,7 @@ def evaluate_procurement_candidates(
 
         maps_verified = (
             vendor.vendor_id in verified_vendor_ids
-            or (vendor.location.place_id in verified_place_ids)
+            or vendor.location.place_id in verified_place_ids
         )
         preliminary.append(
             _PreliminaryCandidate(

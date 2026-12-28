@@ -285,9 +285,9 @@ async def test_maps_client_missing_key_zero_results_and_haversine_fallback() -> 
     respx.get("https://maps.googleapis.com/maps/api/geocode/json").mock(
         return_value=httpx.Response(200, json={"status": "ZERO_RESULTS", "results": []})
     )
-    respx.post(
-        "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix"
-    ).mock(return_value=httpx.Response(200, json=[]))
+    respx.post("https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix").mock(
+        return_value=httpx.Response(200, json=[])
+    )
 
     async with httpx.AsyncClient() as http_client:
         maps = GoogleMapsClient(_gcp_settings(), http_client=http_client)
