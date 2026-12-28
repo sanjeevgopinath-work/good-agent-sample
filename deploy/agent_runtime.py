@@ -94,11 +94,12 @@ def deploy_to_agent_runtime(
         "google-adk>=2.10.0,<3.0.0",
         "google-cloud-aiplatform[adk,agent_engines]>=2.2.0,<3.0.0",
         "google-cloud-bigquery>=3.27.0,<4.0.0",
+        "google-genai>=2.34.0,<3.0.0",
         "httpx>=0.28.0,<1.0.0",
-        "pydantic>=2.10.0,<3.0.0",
+        "pydantic>=2.12.0,<3.0.0",
         "pydantic-settings>=2.7.0,<3.0.0",
-        "opentelemetry-api>=1.30.0,<2.0.0",
-        "opentelemetry-sdk>=1.30.0,<2.0.0",
+        "opentelemetry-api>=1.39.0,<2.0.0",
+        "opentelemetry-sdk>=1.39.0,<2.0.0",
     ]
 
     runtime_app = build_agent_runtime_app()
