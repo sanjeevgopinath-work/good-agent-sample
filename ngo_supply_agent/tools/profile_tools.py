@@ -49,9 +49,7 @@ async def save_ngo_procurement_preferences(
     try:
         priority_enum = PriorityPreset(default_priority.strip().lower())
     except ValueError:
-        priority_enum = (
-            existing.default_priority if existing else PriorityPreset.BALANCED
-        )
+        priority_enum = existing.default_priority if existing else PriorityPreset.BALANCED
 
     trust = (
         min_trust_score

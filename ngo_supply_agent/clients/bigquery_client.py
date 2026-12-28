@@ -54,9 +54,7 @@ class BigQueryVendorClient:
         client: bigquery.Client | None = None,
     ) -> None:
         self._settings = settings
-        self._project_id = _validate_bq_identifier(
-            settings.effective_bq_project, "project_id"
-        )
+        self._project_id = _validate_bq_identifier(settings.effective_bq_project, "project_id")
         self._dataset = _validate_bq_identifier(settings.bq_dataset, "dataset")
         self._client = client
 
@@ -125,7 +123,7 @@ class BigQueryVendorClient:
         except api_exceptions.GoogleAPIError as exc:
             logger.exception("BigQuery API error during %s", query_purpose)
             raise BackendClientError(
-                f"BigQuery service error during {query_purpose}: {exc.message}",
+                f"BigQuery service error during {query_purpose}: {exc}",
                 error_code=ToolErrorCode.BACKEND_UNAVAILABLE,
                 recovery_hint="Retry shortly or rely on cached vendor candidates if available.",
             ) from exc
@@ -219,9 +217,7 @@ class BigQueryVendorClient:
         return self._group_vendor_rows(rows, limit=capped_limit)
 
     @staticmethod
-    def _group_vendor_rows(
-        rows: list[dict[str, Any]], *, limit: int
-    ) -> list[VendorCandidate]:
+    def _group_vendor_rows(rows: list[dict[str, Any]], *, limit: int) -> list[VendorCandidate]:
         by_vendor: dict[str, VendorCandidate] = {}
         for row in rows:
             vendor_id = str(row["vendor_id"])
@@ -263,9 +259,7 @@ class BigQueryVendorClient:
                 by_vendor[vendor_id].catalog_items.append(item)
         return list(by_vendor.values())
 
-    async def get_vendor_audit_record(
-        self, *, vendor_id: str
-    ) -> VendorAuditRecord | None:
+    async def get_vendor_audit_record(self, *, vendor_id: str) -> VendorAuditRecord | None:
         """Retrieves the latest compliance audit record for a vendor."""
         # Table identifiers validated by _validate_bq_identifier; all filter values are parameterized.
         sql = f"""
@@ -328,9 +322,7 @@ class BigQueryVendorClient:
                 AND (@region IS NULL OR LOWER(region) = LOWER(@region))
         """  # noqa: S608
         params = [
-            bigquery.ArrayQueryParameter(
-                "categories", "STRING", [c.value for c in categories]
-            ),
+            bigquery.ArrayQueryParameter("categories", "STRING", [c.value for c in categories]),
             bigquery.ScalarQueryParameter("region", "STRING", region),
         ]
         rows = await asyncio.to_thread(

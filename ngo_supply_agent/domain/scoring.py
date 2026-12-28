@@ -254,10 +254,7 @@ def evaluate_procurement_candidates(
             subtotal += eff_unit * item_req.quantity
             total_savings += savings
 
-            if (
-                item_req.max_unit_price_usd is not None
-                and eff_unit > item_req.max_unit_price_usd
-            ):
+            if item_req.max_unit_price_usd is not None and eff_unit > item_req.max_unit_price_usd:
                 flags.append(
                     ComplianceFlag(
                         severity="warning",

@@ -277,9 +277,7 @@ async def test_bigquery_audit_benchmarks_and_timeout_handling() -> None:
 @pytest.mark.unit
 @respx.mock
 async def test_maps_client_missing_key_zero_results_and_haversine_fallback() -> None:
-    no_key_client = GoogleMapsClient(
-        Settings(NGO_DATA_BACKEND="gcp", GOOGLE_MAPS_API_KEY=None)
-    )
+    no_key_client = GoogleMapsClient(Settings(NGO_DATA_BACKEND="gcp", GOOGLE_MAPS_API_KEY=None))
     with pytest.raises(BackendClientError) as exc_info:
         await no_key_client.geocode_location(location_query="Bengaluru")
     assert exc_info.value.error_code == ToolErrorCode.MAPS_API_ERROR
@@ -299,9 +297,7 @@ async def test_maps_client_missing_key_zero_results_and_haversine_fallback() -> 
         vendor = VendorCandidate(
             vendor_id="VND-FALLBACK",
             vendor_name="Fallback Depot",
-            location=GeoPoint(
-                latitude=12.95, longitude=77.64, formatted_address="Domlur"
-            ),
+            location=GeoPoint(latitude=12.95, longitude=77.64, formatted_address="Domlur"),
             trust_score=90.0,
             on_time_delivery_rate=0.95,
         )

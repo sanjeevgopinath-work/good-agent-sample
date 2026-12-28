@@ -583,10 +583,7 @@ class MockBigQueryVendorClient:
                 for item in vendor.catalog_items
                 if item.category in wanted_cats
                 and item.available_stock_units > 0
-                and (
-                    max_unit_price_usd is None
-                    or item.unit_price_usd <= max_unit_price_usd
-                )
+                and (max_unit_price_usd is None or item.unit_price_usd <= max_unit_price_usd)
             ]
             if matching_items:
                 matched.append(vendor.model_copy(update={"catalog_items": matching_items}))
@@ -594,9 +591,7 @@ class MockBigQueryVendorClient:
         matched.sort(key=lambda v: (-v.trust_score, min(i.unit_price_usd for i in v.catalog_items)))
         return matched[:limit]
 
-    async def get_vendor_audit_record(
-        self, *, vendor_id: str
-    ) -> VendorAuditRecord | None:
+    async def get_vendor_audit_record(self, *, vendor_id: str) -> VendorAuditRecord | None:
         return _SEED_AUDITS.get(vendor_id)
 
     async def get_price_benchmarks(
@@ -692,9 +687,7 @@ class MockGoogleMapsClient:
                     vendor_id=vendor.vendor_id,
                     distance_km=road_km,
                     duration_minutes=eta_min,
-                    estimated_transport_cost_usd=estimate_transport_cost_usd(
-                        road_km, urgency
-                    ),
+                    estimated_transport_cost_usd=estimate_transport_cost_usd(road_km, urgency),
                     route_source="mock_routes_matrix",
                 )
             )

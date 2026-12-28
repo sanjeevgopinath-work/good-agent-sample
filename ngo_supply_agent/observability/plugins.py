@@ -137,13 +137,9 @@ class ObservabilityAndGuardrailPlugin(BasePlugin):
 
         agent_name = callback_context.agent_name
         if input_tokens:
-            self._token_counter.add(
-                input_tokens, {"agent": agent_name, "token_type": "input"}
-            )
+            self._token_counter.add(input_tokens, {"agent": agent_name, "token_type": "input"})
         if output_tokens:
-            self._token_counter.add(
-                output_tokens, {"agent": agent_name, "token_type": "output"}
-            )
+            self._token_counter.add(output_tokens, {"agent": agent_name, "token_type": "output"})
 
         span = trace.get_current_span()
         if span and span.is_recording():
@@ -163,9 +159,7 @@ class ObservabilityAndGuardrailPlugin(BasePlugin):
         tool_context.state[StateKeys.TEMP_TOOL_CALL_COUNT] = current_count
 
         if current_count > self.max_tool_calls_per_invocation:
-            self._tool_call_counter.add(
-                1, {"tool": tool.name, "status": "budget_blocked"}
-            )
+            self._tool_call_counter.add(1, {"tool": tool.name, "status": "budget_blocked"})
             logger.warning(
                 "Tool call circuit breaker tripped",
                 extra={
@@ -265,16 +259,12 @@ class ObservabilityAndGuardrailPlugin(BasePlugin):
         )
         return None
 
-    async def after_run_callback(
-        self, *, invocation_context: InvocationContext
-    ) -> None:
+    async def after_run_callback(self, *, invocation_context: InvocationContext) -> None:
         inv_id = invocation_context.invocation_id
         started = self._invocation_start_times.pop(inv_id, None)
         tokens = self._invocation_tokens.pop(inv_id, {"input": 0, "output": 0})
         duration_ms = round((time.perf_counter() - started) * 1000.0, 2) if started else 0.0
-        tool_calls = int(
-            invocation_context.session.state.get(StateKeys.TEMP_TOOL_CALL_COUNT, 0)
-        )
+        tool_calls = int(invocation_context.session.state.get(StateKeys.TEMP_TOOL_CALL_COUNT, 0))
 
         logger.info(
             "Agent invocation finished",
@@ -307,9 +297,7 @@ class SelectiveMemoryPersistencePlugin(BasePlugin):
         self.milestone_agent_names = milestone_agent_names
 
     def __deepcopy__(self, memo: dict[int, Any]) -> SelectiveMemoryPersistencePlugin:
-        return SelectiveMemoryPersistencePlugin(
-            milestone_agent_names=self.milestone_agent_names
-        )
+        return SelectiveMemoryPersistencePlugin(milestone_agent_names=self.milestone_agent_names)
 
     async def after_agent_callback(
         self, *, agent: BaseAgent, callback_context: CallbackContext

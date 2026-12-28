@@ -36,9 +36,7 @@ class ClientRegistry:
     _maps_client: ClassVar[MapsLogisticsClient | None] = None
 
     @classmethod
-    def get_catalog_client(
-        cls, settings: Settings | None = None
-    ) -> VendorCatalogClient:
+    def get_catalog_client(cls, settings: Settings | None = None) -> VendorCatalogClient:
         with cls._lock:
             if cls._catalog_client is None:
                 cfg = settings or get_settings()
@@ -49,9 +47,7 @@ class ClientRegistry:
             return cls._catalog_client
 
     @classmethod
-    def get_maps_client(
-        cls, settings: Settings | None = None
-    ) -> MapsLogisticsClient:
+    def get_maps_client(cls, settings: Settings | None = None) -> MapsLogisticsClient:
         with cls._lock:
             if cls._maps_client is None:
                 cfg = settings or get_settings()

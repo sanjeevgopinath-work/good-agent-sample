@@ -118,11 +118,7 @@ Mapping guidance:
 def catalog_and_trust_instruction(ctx: ReadonlyContext) -> str:
     """Prompt for the BigQuery Catalog & Trust Discovery specialist agent."""
     req = read_model(ctx.state, StateKeys.PARSED_REQUIREMENTS, SupplyRequirement)
-    req_json = (
-        json.dumps(req.model_dump(mode="json"), indent=2)
-        if req
-        else "{}"
-    )
+    req_json = json.dumps(req.model_dump(mode="json"), indent=2) if req else "{}"
 
     return f"""You are the BigQuery Vendor Catalog & Trust Discovery Agent.
 Your sole responsibility is to retrieve verified, low-cost vendor candidates and compliance
@@ -150,11 +146,7 @@ audit evidence from the BigQuery trusted vendor registry.
 def geospatial_logistics_instruction(ctx: ReadonlyContext) -> str:
     """Prompt for the Google Maps Geocoding & Places Verification specialist agent."""
     req = read_model(ctx.state, StateKeys.PARSED_REQUIREMENTS, SupplyRequirement)
-    req_json = (
-        json.dumps(req.model_dump(mode="json"), indent=2)
-        if req
-        else "{}"
-    )
+    req_json = json.dumps(req.model_dump(mode="json"), indent=2) if req else "{}"
 
     return f"""You are the Google Maps Geospatial & Site Verification Agent.
 Your sole responsibility is to resolve the NGO's exact delivery coordinates and verify

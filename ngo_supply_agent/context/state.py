@@ -15,13 +15,19 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Mapping, Sequence
-from typing import Any, Final, TypeVar
+from typing import Any, Final, Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
 logger = logging.getLogger(__name__)
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
+
+
+class StateReader(Protocol):
+    """Minimal read interface matching both Python Mapping and ADK `State`."""
+
+    def get(self, key: str, default: Any = None) -> Any: ...
 
 
 class StateKeys:
@@ -62,7 +68,7 @@ def serialize_model_list(models: Sequence[BaseModel]) -> list[dict[str, Any]]:
 
 
 def read_model(
-    state: Mapping[str, Any],
+    state: StateReader,
     key: str,
     model_cls: type[ModelT],
 ) -> ModelT | None:
@@ -88,7 +94,7 @@ def read_model(
 
 
 def read_model_list(
-    state: Mapping[str, Any],
+    state: StateReader,
     key: str,
     model_cls: type[ModelT],
 ) -> list[ModelT]:

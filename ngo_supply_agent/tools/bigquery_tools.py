@@ -117,12 +117,8 @@ async def query_trusted_vendors(
         span.set_attribute("bq.vendors_found", len(vendors))
         span.set_attribute("bq.benchmarks_found", len(benchmarks))
 
-        tool_context.state[StateKeys.TEMP_BQ_VENDOR_CANDIDATES] = serialize_model_list(
-            vendors
-        )
-        tool_context.state[StateKeys.TEMP_BQ_PRICE_BENCHMARKS] = serialize_model_list(
-            benchmarks
-        )
+        tool_context.state[StateKeys.TEMP_BQ_VENDOR_CANDIDATES] = serialize_model_list(vendors)
+        tool_context.state[StateKeys.TEMP_BQ_PRICE_BENCHMARKS] = serialize_model_list(benchmarks)
 
         if not vendors:
             return ToolResponse.not_found(
@@ -209,9 +205,7 @@ async def get_vendor_trust_and_price_audit(
             if item_category:
                 with contextlib.suppress(ValueError):
                     cat_enum = SupplyCategory(item_category.strip().lower())
-                    benchmarks = await catalog_client.get_price_benchmarks(
-                        categories=[cat_enum]
-                    )
+                    benchmarks = await catalog_client.get_price_benchmarks(categories=[cat_enum])
                     benchmark_payload = [b.model_dump(mode="json") for b in benchmarks]
         except BackendClientError as exc:
             return ToolResponse.error(

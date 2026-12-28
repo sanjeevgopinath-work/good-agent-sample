@@ -107,9 +107,7 @@ class CloudJsonFormatter(logging.Formatter):
                 else trace_hex
             )
             payload["logging.googleapis.com/spanId"] = span_hex
-            payload["logging.googleapis.com/trace_sampled"] = bool(
-                span_ctx.trace_flags.sampled
-            )
+            payload["logging.googleapis.com/trace_sampled"] = bool(span_ctx.trace_flags.sampled)
 
         extras = {
             k: redact_sensitive_data(v)
@@ -120,9 +118,7 @@ class CloudJsonFormatter(logging.Formatter):
             payload["context"] = extras
 
         if record.exc_info:
-            payload["exception"] = redact_sensitive_data(
-                self.formatException(record.exc_info)
-            )
+            payload["exception"] = redact_sensitive_data(self.formatException(record.exc_info))
 
         return json.dumps(payload, default=str)
 
@@ -145,7 +141,5 @@ def configure_logging(
     if json_output:
         handler.setFormatter(CloudJsonFormatter(project_id=project_id))
     else:
-        handler.setFormatter(
-            logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s")
-        )
+        handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
     root_logger.addHandler(handler)

@@ -28,24 +28,16 @@ class Settings(BaseSettings):
     environment: Literal["local", "staging", "prod"] = Field(
         default="local", alias="NGO_ENVIRONMENT"
     )
-    google_cloud_project: str | None = Field(
-        default=None, alias="GOOGLE_CLOUD_PROJECT"
-    )
-    google_cloud_location: str = Field(
-        default="us-central1", alias="GOOGLE_CLOUD_LOCATION"
-    )
-    agent_engine_id: str | None = Field(
-        default=None, alias="GOOGLE_CLOUD_AGENT_ENGINE_ID"
-    )
+    google_cloud_project: str | None = Field(default=None, alias="GOOGLE_CLOUD_PROJECT")
+    google_cloud_location: str = Field(default="us-central1", alias="GOOGLE_CLOUD_LOCATION")
+    agent_engine_id: str | None = Field(default=None, alias="GOOGLE_CLOUD_AGENT_ENGINE_ID")
 
     # --- Models ---
     agent_model: str = Field(default="gemini-2.5-flash", alias="NGO_AGENT_MODEL")
     intake_model: str = Field(default="gemini-2.5-flash", alias="NGO_AGENT_INTAKE_MODEL")
 
     # --- Data Backend Selection ---
-    data_backend: Literal["mock", "gcp"] = Field(
-        default="mock", alias="NGO_DATA_BACKEND"
-    )
+    data_backend: Literal["mock", "gcp"] = Field(default="mock", alias="NGO_DATA_BACKEND")
 
     # --- BigQuery Settings ---
     bq_project_id: str | None = Field(default=None, alias="NGO_BQ_PROJECT_ID")
@@ -61,9 +53,7 @@ class Settings(BaseSettings):
     bq_max_results: int = Field(default=25, ge=1, le=100, alias="NGO_BQ_MAX_RESULTS")
 
     # --- Google Maps Platform Settings ---
-    google_maps_api_key: SecretStr | None = Field(
-        default=None, alias="GOOGLE_MAPS_API_KEY"
-    )
+    google_maps_api_key: SecretStr | None = Field(default=None, alias="GOOGLE_MAPS_API_KEY")
     maps_timeout_seconds: float = Field(
         default=8.0, gt=0.0, le=60.0, alias="NGO_MAPS_TIMEOUT_SECONDS"
     )
@@ -88,9 +78,7 @@ class Settings(BaseSettings):
 
     # --- Context Compaction ---
     compaction_interval: int = Field(default=6, ge=2, alias="NGO_COMPACTION_INTERVAL")
-    compaction_overlap_size: int = Field(
-        default=2, ge=0, alias="NGO_COMPACTION_OVERLAP_SIZE"
-    )
+    compaction_overlap_size: int = Field(default=2, ge=0, alias="NGO_COMPACTION_OVERLAP_SIZE")
 
     # --- Observability ---
     log_level: str = Field(default="INFO", alias="NGO_LOG_LEVEL")

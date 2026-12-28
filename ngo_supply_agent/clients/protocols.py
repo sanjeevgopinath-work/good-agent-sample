@@ -57,9 +57,7 @@ class VendorCatalogClient(Protocol):
         """Queries verified, non-blacklisted vendors supplying requested categories."""
         ...
 
-    async def get_vendor_audit_record(
-        self, *, vendor_id: str
-    ) -> VendorAuditRecord | None:
+    async def get_vendor_audit_record(self, *, vendor_id: str) -> VendorAuditRecord | None:
         """Fetches compliance, inspection history, and fulfillment defect metrics."""
         ...
 

@@ -171,13 +171,9 @@ async def discover_nearby_verified_places(
             )
 
         span.set_attribute("maps.places_count", len(places))
-        tool_context.state[StateKeys.TEMP_MAPS_NEARBY_PLACES] = serialize_model_list(
-            places
-        )
+        tool_context.state[StateKeys.TEMP_MAPS_NEARBY_PLACES] = serialize_model_list(places)
 
-        warnings = (
-            [f"Ignored unrecognized categories: {invalid}"] if invalid else []
-        )
+        warnings = [f"Ignored unrecognized categories: {invalid}"] if invalid else []
         return ToolResponse.ok(
             data={
                 "origin": origin.formatted_address,
@@ -238,11 +234,7 @@ async def calculate_delivery_logistics(
         urgency_enum = UrgencyLevel.URGENT_72H
 
     wanted_ids = {v.strip() for v in vendor_ids if v.strip()}
-    selected = (
-        [c for c in candidates if c.vendor_id in wanted_ids]
-        if wanted_ids
-        else candidates
-    )
+    selected = [c for c in candidates if c.vendor_id in wanted_ids] if wanted_ids else candidates
     if not selected:
         return ToolResponse.not_found(
             message=f"None of the requested vendor_ids {sorted(wanted_ids)} matched session candidates.",
@@ -268,9 +260,7 @@ async def calculate_delivery_logistics(
             )
 
         span.set_attribute("maps.routes_computed", len(quotes))
-        tool_context.state[StateKeys.TEMP_MAPS_ROUTE_QUOTES] = serialize_model_list(
-            quotes
-        )
+        tool_context.state[StateKeys.TEMP_MAPS_ROUTE_QUOTES] = serialize_model_list(quotes)
         return ToolResponse.ok(
             data={
                 "destination": origin.formatted_address,

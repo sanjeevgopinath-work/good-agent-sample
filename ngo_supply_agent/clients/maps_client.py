@@ -363,9 +363,7 @@ class GoogleMapsClient:
                     vendor_id=vendor.vendor_id,
                     distance_km=distance_km,
                     duration_minutes=duration_min,
-                    estimated_transport_cost_usd=estimate_transport_cost_usd(
-                        distance_km, urgency
-                    ),
+                    estimated_transport_cost_usd=estimate_transport_cost_usd(distance_km, urgency),
                     route_source="google_maps_routes_v2",
                 )
 
@@ -390,9 +388,7 @@ class GoogleMapsClient:
                         vendor_id=vendor.vendor_id,
                         distance_km=road_km,
                         duration_minutes=round((road_km / 32.0) * 60.0, 1),
-                        estimated_transport_cost_usd=estimate_transport_cost_usd(
-                            road_km, urgency
-                        ),
+                        estimated_transport_cost_usd=estimate_transport_cost_usd(road_km, urgency),
                         route_source="haversine_fallback",
                     )
                 )

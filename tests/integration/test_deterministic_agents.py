@@ -41,9 +41,7 @@ class _SeedDiscoveryAgent(BaseAgent):
     seed_delta: dict[str, Any]
 
     @override
-    async def _run_async_impl(
-        self, ctx: InvocationContext
-    ) -> AsyncGenerator[Event, None]:
+    async def _run_async_impl(self, ctx: InvocationContext) -> AsyncGenerator[Event, None]:
         yield Event(
             invocation_id=ctx.invocation_id,
             author=self.name,
@@ -136,9 +134,7 @@ async def test_logistics_and_scoring_agents_end_to_end_via_adk_runner() -> None:
     # Verify ADK dropped invocation-scoped temp:* keys from persisted session state
     assert StateKeys.TEMP_BQ_VENDOR_CANDIDATES not in updated_session.state
 
-    evaluation = read_model(
-        updated_session.state, StateKeys.RANKED_VENDORS, ProcurementEvaluation
-    )
+    evaluation = read_model(updated_session.state, StateKeys.RANKED_VENDORS, ProcurementEvaluation)
     assert evaluation is not None
     assert "Whitefield" in evaluation.ngo_location.formatted_address
     assert evaluation.eligible_candidates >= 3
