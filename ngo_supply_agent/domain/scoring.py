@@ -411,9 +411,7 @@ def evaluate_procurement_candidates(
         reliability_score = round(
             min(
                 100.0,
-                0.70 * vendor.trust_score
-                + 25.0 * vendor.on_time_delivery_rate
-                + maps_bonus,
+                0.70 * vendor.trust_score + 25.0 * vendor.on_time_delivery_rate + maps_bonus,
             ),
             2,
         )
@@ -475,8 +473,7 @@ def evaluate_procurement_candidates(
         )
     )
     ranked = [
-        vendor.model_copy(update={"rank": idx + 1})
-        for idx, vendor in enumerate(scored_unsorted)
+        vendor.model_copy(update={"rank": idx + 1}) for idx, vendor in enumerate(scored_unsorted)
     ]
 
     split_plan: list[SplitOrderAllocation] = []
