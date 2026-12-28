@@ -146,7 +146,7 @@ class BigQueryVendorClient:
         capped_limit = min(max(limit, 1), self._settings.bq_max_results)
 
         # Table identifiers validated by _validate_bq_identifier; all filter values are parameterized.
-        sql = f"""  # noqa: S608
+        sql = f"""
             SELECT
                 v.vendor_id,
                 v.vendor_name,
@@ -197,7 +197,7 @@ class BigQueryVendorClient:
                 )
             ORDER BY v.trust_score DESC, c.unit_price_usd ASC
             LIMIT @row_limit
-        """
+        """  # noqa: S608
 
         params = [
             bigquery.ScalarQueryParameter("min_trust_score", "FLOAT64", min_trust_score),
@@ -268,7 +268,7 @@ class BigQueryVendorClient:
     ) -> VendorAuditRecord | None:
         """Retrieves the latest compliance audit record for a vendor."""
         # Table identifiers validated by _validate_bq_identifier; all filter values are parameterized.
-        sql = f"""  # noqa: S608
+        sql = f"""
             SELECT
                 a.vendor_id,
                 CAST(a.last_audit_date AS STRING) AS last_audit_date,
@@ -284,7 +284,7 @@ class BigQueryVendorClient:
             WHERE a.vendor_id = @vendor_id
             ORDER BY a.last_audit_date DESC
             LIMIT 1
-        """
+        """  # noqa: S608
         params = [bigquery.ScalarQueryParameter("vendor_id", "STRING", vendor_id)]
         rows = await asyncio.to_thread(
             self._execute_sync,
@@ -314,7 +314,7 @@ class BigQueryVendorClient:
     ) -> list[PriceBenchmark]:
         """Fetches regional pricing percentiles to detect suspiciously cheap anomalies."""
         # Table identifiers validated by _validate_bq_identifier; all filter values are parameterized.
-        sql = f"""  # noqa: S608
+        sql = f"""
             SELECT
                 category,
                 region,
@@ -326,7 +326,7 @@ class BigQueryVendorClient:
             WHERE
                 category IN UNNEST(@categories)
                 AND (@region IS NULL OR LOWER(region) = LOWER(@region))
-        """
+        """  # noqa: S608
         params = [
             bigquery.ArrayQueryParameter(
                 "categories", "STRING", [c.value for c in categories]

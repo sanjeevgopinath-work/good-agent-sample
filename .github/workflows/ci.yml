@@ -36,10 +36,23 @@ jobs:
         run: uv run ruff check --output-format=github ngo_supply_agent deploy tests
 
       - name: Ruff format check
-        run: uv run ruff format --check --diff ngo_supply_agent deploy tests
+        run: |
+          if ! diff_out=$(uv run ruff format --check --diff ngo_supply_agent deploy tests 2>&1); then
+            echo "$diff_out"
+            files=$(uv run ruff format --check ngo_supply_agent deploy tests 2>&1 | tr '\n' ' ')
+            echo "::error title=ruff-format::$files"
+            exit 1
+          fi
 
       - name: Mypy strict type check
-        run: uv run mypy --no-error-summary ngo_supply_agent deploy
+        run: |
+          if ! mypy_out=$(uv run mypy --no-error-summary ngo_supply_agent deploy 2>&1); then
+            echo "$mypy_out"
+            echo "$mypy_out" | while IFS= read -r line; do
+              echo "::error title=mypy::$line"
+            done
+            exit 1
+          fi
 
   tests:
     name: Unit & Integration Tests

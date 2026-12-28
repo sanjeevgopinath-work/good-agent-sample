@@ -17,11 +17,11 @@ from ngo_supply_agent.observability.logging import (
     configure_logging,
     redact_sensitive_data,
 )
-from ngo_supply_agent.observability.telemetry import traced_operation
 from ngo_supply_agent.observability.plugins import (
     ObservabilityAndGuardrailPlugin,
     SelectiveMemoryPersistencePlugin,
 )
+from ngo_supply_agent.observability.telemetry import traced_operation
 
 
 @pytest.mark.unit
