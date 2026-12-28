@@ -1,0 +1,49 @@
+name: ADK Agent Evaluation
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly regression evaluation at 03:00 UTC
+    - cron: "0 3 * * *"
+  pull_request:
+    paths:
+      - "ngo_supply_agent/**"
+      - "evals/**"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  adk-eval:
+    name: Run ADK Trajectory & Response Evals
+    runs-on: ubuntu-latest
+    # Skip silently on forks or repos that have not yet wired GCP WIF variables
+    if: ${{ vars.GCP_STAGING_PROJECT_ID != '' && vars.GCP_WIF_PROVIDER_STAGING != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via WIF
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER_STAGING }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA_STAGING }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev --extra otel
+
+      - name: Execute ADK evalset against deterministic mock data backend
+        env:
+          GOOGLE_GENAI_USE_VERTEXAI: "1"
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_STAGING_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: ${{ vars.GCP_REGION || 'us-central1' }}
+          NGO_DATA_BACKEND: mock
+        run: |
+          uv run adk eval ngo_supply_agent evals/ngo_sourcing.evalset.json \
+            --config_file_path evals/eval_config.json \
+            --print_detailed_results

@@ -1,0 +1,93 @@
+{
+  "eval_set_id": "ngo_supply_sourcing_v1",
+  "name": "NGO Relief Supply Sourcing Evaluation Suite",
+  "description": "Validates requirement clarification, BigQuery + Google Maps tool trajectories, compliance anomaly flagging, and NGO profile persistence.",
+  "eval_cases": [
+    {
+      "eval_id": "bengaluru_medical_and_ration_sourcing",
+      "conversation": [
+        {
+          "invocation_id": "inv-blr-001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Our NGO Asha Relief needs 150 WHO-GMP medical kits and 250 dry ration packs delivered near Whitefield, Bengaluru within 72 hours. Prioritize balanced cost and trust."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Arogya Relief Medical & Nutrition Co-op is the top single-vendor recommendation near Whitefield, Bengaluru, and a split-order alternative combining Sahyadri Generics (medical kits) and Deccan Wholesale Grains (ration packs) offers lower total landed cost."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "query_trusted_vendors",
+                "args": {
+                  "item_categories": ["medical_kit", "ration_pack"],
+                  "min_trust_score": 75.0,
+                  "required_certifications": ["WHO-GMP"]
+                }
+              },
+              {
+                "name": "resolve_ngo_location",
+                "args": {
+                  "location_query": "Whitefield, Bengaluru"
+                }
+              },
+              {
+                "name": "discover_nearby_verified_places",
+                "args": {
+                  "item_categories": ["medical_kit", "ration_pack"],
+                  "radius_km": 50.0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "save_ngo_preferences_persistence",
+      "conversation": [
+        {
+          "invocation_id": "inv-pref-001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Please save our NGO preferences: we are CareSouth Relief based in Chennai, we require WHO-GMP and FSSAI certifications, and a minimum trust score of 85."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Saved CareSouth Relief's procurement preferences (Chennai, WHO-GMP and FSSAI certifications, minimum trust score 85) for future sessions."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "save_ngo_procurement_preferences",
+                "args": {
+                  "ngo_name": "CareSouth Relief",
+                  "default_location": "Chennai",
+                  "min_trust_score": 85.0,
+                  "required_certifications": ["WHO-GMP", "FSSAI"]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

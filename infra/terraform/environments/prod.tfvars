@@ -1,0 +1,6 @@
+project_id        = "your-ngo-prod-project"
+region            = "us-central1"
+bq_location       = "US"
+environment       = "prod"
+bq_dataset_id     = "ngo_supply_registry"
+github_repository = "sanjeevgopinath-work/good-agent-sample"

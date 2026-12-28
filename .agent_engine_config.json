@@ -1,0 +1,20 @@
+{
+  "display_name": "ngo-supply-finder-agent",
+  "description": "Multi-agent ADK procurement assistant identifying trusted, low-cost local relief supply vendors for NGOs using BigQuery and Google Maps.",
+  "python_version": "3.12",
+  "min_instances": 1,
+  "max_instances": 10,
+  "resource_limits": {
+    "cpu": "2",
+    "memory": "4Gi"
+  },
+  "container_concurrency": 9,
+  "env_vars": {
+    "GOOGLE_GENAI_USE_VERTEXAI": "1",
+    "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY": "true",
+    "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS": "false",
+    "NGO_DATA_BACKEND": "gcp",
+    "NGO_LOG_JSON": "true",
+    "NGO_LOG_LEVEL": "INFO"
+  }
+}
