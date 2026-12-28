@@ -148,15 +148,9 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
 
     deploy_cmd = sub.add_parser("deploy", help="Create or update Agent Runtime instance.")
-    deploy_cmd.add_argument(
-        "--project", default=os.getenv("GOOGLE_CLOUD_PROJECT"), required=False
-    )
-    deploy_cmd.add_argument(
-        "--location", default=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1")
-    )
-    deploy_cmd.add_argument(
-        "--staging-bucket", default=os.getenv("AGENT_RUNTIME_STAGING_BUCKET")
-    )
+    deploy_cmd.add_argument("--project", default=os.getenv("GOOGLE_CLOUD_PROJECT"), required=False)
+    deploy_cmd.add_argument("--location", default=os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1"))
+    deploy_cmd.add_argument("--staging-bucket", default=os.getenv("AGENT_RUNTIME_STAGING_BUCKET"))
     deploy_cmd.add_argument("--environment", default=os.getenv("NGO_ENVIRONMENT", "staging"))
     deploy_cmd.add_argument("--service-account", default=os.getenv("AGENT_RUNTIME_SA"))
     deploy_cmd.add_argument("--agent-engine-id", default=os.getenv("AGENT_ENGINE_ID"))

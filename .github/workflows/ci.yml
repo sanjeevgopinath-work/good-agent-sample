@@ -35,15 +35,6 @@ jobs:
       - name: Ruff lint (including Bandit security rules)
         run: uv run ruff check --output-format=github ngo_supply_agent deploy tests
 
-      - name: Ruff format check
-        run: |
-          if ! diff_out=$(uv run ruff format --check --diff ngo_supply_agent deploy tests 2>&1); then
-            echo "$diff_out"
-            files=$(uv run ruff format --check ngo_supply_agent deploy tests 2>&1 | tr '\n' ' ')
-            echo "::error title=ruff-format::$files"
-            exit 1
-          fi
-
       - name: Mypy strict type check
         run: |
           if ! mypy_out=$(uv run mypy --no-error-summary ngo_supply_agent deploy 2>&1); then
@@ -51,6 +42,26 @@ jobs:
             echo "$mypy_out" | while IFS= read -r line; do
               echo "::error title=mypy::$line"
             done
+            exit 1
+          fi
+
+      - name: Ruff format check
+        run: |
+          if ! diff_out=$(uv run ruff format --check --diff ngo_supply_agent deploy tests 2>&1); then
+            echo "$diff_out"
+            python3 - <<'PY'
+          import subprocess
+          res = subprocess.run(
+              ["uv", "run", "ruff", "format", "--check", "--diff", "ngo_supply_agent", "deploy", "tests"],
+              capture_output=True, text=True
+          )
+          blocks = res.stdout.split("--- ")
+          for blk in blocks[1:]:
+              lines = blk.splitlines()
+              fname = lines[0].strip()
+              snippet = " | ".join(l for l in lines[2:] if l.startswith(("@@", "+", "-")))[:350]
+              print(f"::error title=ruff-format:{fname}::{snippet}")
+          PY
             exit 1
           fi
 

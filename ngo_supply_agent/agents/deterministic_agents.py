@@ -54,15 +54,11 @@ class LogisticsEnrichmentAgent(BaseAgent):
     """Deterministic stage that batches Google Maps Routes Matrix calls for all candidates."""
 
     @override
-    async def _run_async_impl(
-        self, ctx: InvocationContext
-    ) -> AsyncGenerator[Event, None]:
+    async def _run_async_impl(self, ctx: InvocationContext) -> AsyncGenerator[Event, None]:
         state = ctx.session.state
         requirement = read_model(state, StateKeys.PARSED_REQUIREMENTS, SupplyRequirement)
         ngo_location = read_model(state, StateKeys.NGO_LOCATION, GeoPoint)
-        candidates = read_model_list(
-            state, StateKeys.TEMP_BQ_VENDOR_CANDIDATES, VendorCandidate
-        )
+        candidates = read_model_list(state, StateKeys.TEMP_BQ_VENDOR_CANDIDATES, VendorCandidate)
 
         maps_client = ClientRegistry.get_maps_client()
         state_delta: dict[str, Any] = {}
@@ -78,9 +74,7 @@ class LogisticsEnrichmentAgent(BaseAgent):
                         location_query=requirement.delivery_location
                     )
                     if ngo_location is not None:
-                        state_delta[StateKeys.NGO_LOCATION] = serialize_model(
-                            ngo_location
-                        )
+                        state_delta[StateKeys.NGO_LOCATION] = serialize_model(ngo_location)
                 except BackendClientError as exc:
                     logger.warning("Fallback geocoding failed: %s", exc)
 
@@ -156,22 +150,16 @@ class VendorScoringAgent(BaseAgent):
     price_anomaly_discount_threshold_pct: float | None = None
 
     @override
-    async def _run_async_impl(
-        self, ctx: InvocationContext
-    ) -> AsyncGenerator[Event, None]:
+    async def _run_async_impl(self, ctx: InvocationContext) -> AsyncGenerator[Event, None]:
         state = ctx.session.state
         requirement = read_model(state, StateKeys.PARSED_REQUIREMENTS, SupplyRequirement)
         ngo_location = read_model(state, StateKeys.NGO_LOCATION, GeoPoint)
-        candidates = read_model_list(
-            state, StateKeys.TEMP_BQ_VENDOR_CANDIDATES, VendorCandidate
-        )
+        candidates = read_model_list(state, StateKeys.TEMP_BQ_VENDOR_CANDIDATES, VendorCandidate)
         routes = read_model_list(state, StateKeys.TEMP_MAPS_ROUTE_QUOTES, RouteQuote)
         nearby_places = read_model_list(
             state, StateKeys.TEMP_MAPS_NEARBY_PLACES, NearbyPlaceVerification
         )
-        benchmarks = read_model_list(
-            state, StateKeys.TEMP_BQ_PRICE_BENCHMARKS, PriceBenchmark
-        )
+        benchmarks = read_model_list(state, StateKeys.TEMP_BQ_PRICE_BENCHMARKS, PriceBenchmark)
 
         if requirement is None or ngo_location is None:
             summary = (
@@ -213,9 +201,7 @@ class VendorScoringAgent(BaseAgent):
             )
 
             span.set_attribute("ngo.eligible_vendors", evaluation.eligible_candidates)
-            span.set_attribute(
-                "ngo.split_order_available", bool(evaluation.split_order_plan)
-            )
+            span.set_attribute("ngo.split_order_available", bool(evaluation.split_order_plan))
             if evaluation.ranked_vendors:
                 top = evaluation.ranked_vendors[0]
                 span.set_attribute("ngo.top_vendor_id", top.vendor_id)
