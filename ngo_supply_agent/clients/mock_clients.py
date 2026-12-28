@@ -624,9 +624,10 @@ class MockGoogleMapsClient:
         normalized = location_query.strip().lower()
         if not normalized or "unknown_nowhere" in normalized:
             return None
-        for key, point in _SEED_LOCATIONS.items():
+        # Match most-specific location names (e.g., "whitefield") before broader city names
+        for key in sorted(_SEED_LOCATIONS, key=len, reverse=True):
             if key in normalized:
-                return point
+                return _SEED_LOCATIONS[key]
         # Default fallback to Bengaluru hub when a generic street/area is given in local demos
         if "karnataka" in normalized or "india" in normalized:
             return _SEED_LOCATIONS["bengaluru"]

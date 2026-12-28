@@ -195,7 +195,7 @@ class ObservabilityAndGuardrailPlugin(BasePlugin):
                 "tool_name": tool.name,
                 "agent_name": tool_context.agent_name,
                 "call_number": current_count,
-                "args": redact_sensitive_data(tool_args),
+                "tool_args": redact_sensitive_data(tool_args),
             },
         )
         return None

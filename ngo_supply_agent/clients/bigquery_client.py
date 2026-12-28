@@ -145,7 +145,8 @@ class BigQueryVendorClient:
         cert_values = [c.strip().upper() for c in required_certifications if c.strip()]
         capped_limit = min(max(limit, 1), self._settings.bq_max_results)
 
-        sql = f"""
+        # Table identifiers validated by _validate_bq_identifier; all filter values are parameterized.
+        sql = f"""  # noqa: S608
             SELECT
                 v.vendor_id,
                 v.vendor_name,
@@ -266,7 +267,8 @@ class BigQueryVendorClient:
         self, *, vendor_id: str
     ) -> VendorAuditRecord | None:
         """Retrieves the latest compliance audit record for a vendor."""
-        sql = f"""
+        # Table identifiers validated by _validate_bq_identifier; all filter values are parameterized.
+        sql = f"""  # noqa: S608
             SELECT
                 a.vendor_id,
                 CAST(a.last_audit_date AS STRING) AS last_audit_date,
@@ -311,7 +313,8 @@ class BigQueryVendorClient:
         region: str | None = None,
     ) -> list[PriceBenchmark]:
         """Fetches regional pricing percentiles to detect suspiciously cheap anomalies."""
-        sql = f"""
+        # Table identifiers validated by _validate_bq_identifier; all filter values are parameterized.
+        sql = f"""  # noqa: S608
             SELECT
                 category,
                 region,
