@@ -25,9 +25,9 @@ ModelT = TypeVar("ModelT", bound=BaseModel)
 
 
 class StateReader(Protocol):
-    """Minimal read interface matching both Python Mapping and ADK `State`."""
+    """Minimal read interface matching Mapping, MappingProxyType, and ADK `State`."""
 
-    def get(self, key: str, default: Any = None) -> Any: ...
+    def get(self, key: str, /) -> Any: ...
 
 
 class StateKeys:
